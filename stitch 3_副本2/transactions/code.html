@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transaction History | The Sovereign Gallery</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "secondary": "#006d37",
+              "on-tertiary-container": "#fb5a48",
+              "on-primary-container": "#8192a7",
+              "error-container": "#ffdad6",
+              "surface-variant": "#d2e4fb",
+              "tertiary-fixed": "#ffdad5",
+              "tertiary-container": "#5c0001",
+              "primary": "#041627",
+              "on-surface-variant": "#44474c",
+              "inverse-primary": "#b7c8de",
+              "error": "#ba1a1a",
+              "surface-container-high": "#d9eaff",
+              "on-secondary-container": "#007239",
+              "on-background": "#0b1d2d",
+              "on-tertiary": "#ffffff",
+              "surface": "#f7f9ff",
+              "on-secondary": "#ffffff",
+              "on-error-container": "#93000a",
+              "on-tertiary-fixed": "#410000",
+              "surface-container-lowest": "#ffffff",
+              "inverse-on-surface": "#e9f1ff",
+              "inverse-surface": "#213243",
+              "primary-fixed-dim": "#b7c8de",
+              "surface-tint": "#4f6073",
+              "surface-container-low": "#eef4ff",
+              "surface-container": "#e4efff",
+              "on-tertiary-fixed-variant": "#910807",
+              "secondary-container": "#7bf8a1",
+              "background": "#f7f9ff",
+              "on-surface": "#0b1d2d",
+              "on-secondary-fixed": "#00210c",
+              "secondary-fixed": "#7efba4",
+              "outline": "#74777d",
+              "on-error": "#ffffff",
+              "surface-dim": "#cadcf2",
+              "on-secondary-fixed-variant": "#005228",
+              "tertiary-fixed-dim": "#ffb4a9",
+              "tertiary": "#350000",
+              "on-primary-fixed-variant": "#38485a",
+              "primary-container": "#1a2b3c",
+              "outline-variant": "#c4c6cd",
+              "surface-bright": "#f7f9ff",
+              "secondary-fixed-dim": "#61de8a",
+              "on-primary-fixed": "#0b1d2d",
+              "on-primary": "#ffffff",
+              "surface-container-highest": "#d2e4fb",
+              "primary-fixed": "#d2e4fb"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-effect {
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface min-h-screen">
+<!-- SideNavBar (Authority: SideNavBar JSON) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#EEF4FF] dark:bg-[#041627] flex flex-col py-8 pr-4 shadow-[24px_0_48px_-12px_rgba(11,29,45,0.05)] z-50">
+<div class="px-8 mb-12">
+<h1 class="text-lg font-black text-[#1A2B3C] dark:text-white font-headline">Wealth Curator</h1>
+<p class="text-[0.75rem] uppercase tracking-[0.05em] text-[#5C6E82] dark:text-[#A0B3C6]">Elite Tier</p>
+</div>
+<nav class="flex-grow space-y-1">
+<a class="flex items-center space-x-4 px-6 py-3 text-[#5C6E82] dark:text-[#A0B3C6] hover:translate-x-1 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center space-x-4 px-6 py-3 text-[#5C6E82] dark:text-[#A0B3C6] hover:translate-x-1 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-medium">Holdings</span>
+</a>
+<!-- Active State Logic: Mapping "Transaction History" page to "Transactions" tab -->
+<a class="flex items-center space-x-4 px-6 py-3 bg-white dark:bg-[#1A2B3C] text-[#041627] dark:text-white rounded-r-full font-bold shadow-sm" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-medium">Transactions</span>
+</a>
+<a class="flex items-center space-x-4 px-6 py-3 text-[#5C6E82] dark:text-[#A0B3C6] hover:translate-x-1 transition-transform duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span class="font-medium">Market</span>
+</a>
+</nav>
+<div class="mt-auto px-6 space-y-4">
+<button class="w-full py-3 px-4 bg-primary text-white rounded-full font-bold flex items-center justify-center space-x-2 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+<span>Add Assets</span>
+</button>
+<div class="pt-8 border-t-0 flex flex-col space-y-2">
+<a class="flex items-center space-x-4 text-[#5C6E82] dark:text-[#A0B3C6] px-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="text-sm">Support</span>
+</a>
+<a class="flex items-center space-x-4 text-[#5C6E82] dark:text-[#A0B3C6] px-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="text-sm">Sign Out</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen">
+<!-- TopAppBar (Authority: TopNavBar JSON) -->
+<header class="bg-[#F7F9FF]/80 dark:bg-[#041627]/80 backdrop-blur-xl flex justify-between items-center w-full px-10 py-4 sticky top-0 z-40">
+<div class="flex items-center">
+<h2 class="text-xl font-bold tracking-tight text-[#041627] dark:text-white font-headline">The Sovereign Gallery</h2>
+</div>
+<div class="flex items-center space-x-6">
+<button class="text-[#5C6E82] dark:text-[#A0B3C6] hover:bg-[#D9EAFF] dark:hover:bg-[#1A2B3C] p-2 rounded-full transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-[#5C6E82] dark:text-[#A0B3C6] hover:bg-[#D9EAFF] dark:hover:bg-[#1A2B3C] p-2 rounded-full transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-10 w-10 rounded-full overflow-hidden ring-2 ring-surface-container-high ring-offset-2">
+<img alt="User Portfolio Avatar" class="w-full h-full object-cover" data-alt="Close-up portrait of a professional man in a tailored suit against a neutral architectural background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBF_DuiN0AVJJuEB9ZoOFRbtEaFfbHGU02y90vvDGvDoTdU2KaAkF22koHYd2U4mRyRpmGWUzrSmzmtFkcuHGpSc0QPBnus4QGUlbUyhbadTiwRHLGePVn1NrizZGesxNGN6M-XBrcQeAeQMmjE9w_LHoKtM9iRerpZWGlOlHWRvprt7Yk7wQN3zkRWT30xSdxTUqAlYbyUJVaEzC4Q_SM_wkpNriSKyNkrJu8tYX-1jOAct3iD5InqPLPQJriYcJ-QW5RBkbMsHYpE"/>
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<div class="px-10 py-12 max-w-7xl mx-auto">
+<!-- Header Section with Asymmetric Padding -->
+<div class="pl-10 pr-8 mb-16">
+<h3 class="text-[3.5rem] font-extrabold font-headline leading-tight tracking-tight text-primary">Transaction History</h3>
+<p class="text-on-primary-container max-w-2xl mt-4 font-body leading-relaxed">
+                    A chronological exhibition of your financial movements. Every trade and event is meticulously recorded to ensure absolute clarity of your portfolio's evolution.
+                </p>
+</div>
+<!-- Filters & Tools Module -->
+<section class="bg-surface-container-low rounded-lg p-8 mb-10 shadow-sm border-none">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-grow">
+<div class="space-y-2">
+<label class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-semibold">Date Range</label>
+<div class="flex items-center space-x-2 bg-surface-container-lowest px-4 py-3 rounded-full">
+<span class="material-symbols-outlined text-outline text-sm" data-icon="calendar_today">calendar_today</span>
+<span class="text-sm font-medium">Oct 01, 2023 — Dec 31, 2023</span>
+<span class="material-symbols-outlined text-outline text-sm ml-auto" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-semibold">Transaction Type</label>
+<div class="flex items-center space-x-2 bg-surface-container-lowest px-4 py-3 rounded-full">
+<span class="text-sm font-medium">All Activities</span>
+<span class="material-symbols-outlined text-outline text-sm ml-auto" data-icon="filter_list">filter_list</span>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-semibold">Search Asset</label>
+<div class="flex items-center space-x-2 bg-surface-container-lowest px-4 py-3 rounded-full">
+<span class="material-symbols-outlined text-outline text-sm" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-full" placeholder="Search by name..." type="text"/>
+</div>
+</div>
+</div>
+<div class="flex space-x-4">
+<button class="px-8 py-3 bg-surface-container-highest text-primary rounded-full font-bold transition-all hover:bg-surface-container-high active:scale-95">
+                            Export PDF
+                        </button>
+<button class="px-8 py-3 bg-primary text-white rounded-full font-bold shadow-lg transition-all active:scale-95">
+                            Apply Filters
+                        </button>
+</div>
+</div>
+</section>
+<!-- Transactions Table Module (The Editorial Module) -->
+<div class="bg-surface-container-lowest rounded-lg shadow-[0_24px_48px_-12px_rgba(11,29,45,0.05)] overflow-hidden">
+<div class="grid grid-cols-7 px-8 py-6 border-none bg-surface-container-low/50">
+<div class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-bold">Date</div>
+<div class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-bold">Type</div>
+<div class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-bold col-span-2">Asset Name</div>
+<div class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-bold text-right">Quantity</div>
+<div class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-bold text-right">Price</div>
+<div class="text-[0.75rem] font-label uppercase tracking-[0.05em] text-on-surface-variant font-bold text-right">Total Amount</div>
+</div>
+<!-- Transaction Rows with Alternating Background Shift (No-Line Rule) -->
+<div class="flex flex-col">
+<!-- Row 1 -->
+<div class="grid grid-cols-7 px-8 py-6 items-center hover:bg-surface-container-low transition-colors group">
+<div class="text-sm font-medium text-on-surface">Dec 14, 2023</div>
+<div>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-[0.65rem] font-bold uppercase tracking-wider bg-secondary-container text-on-secondary-container backdrop-blur-[2px]">
+                                Buy
+                            </span>
+</div>
+<div class="col-span-2 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs">AP</div>
+<div>
+<div class="font-semibold text-on-surface">Apple Inc.</div>
+<div class="text-[0.7rem] text-on-surface-variant">AAPL • NASDAQ</div>
+</div>
+</div>
+<div class="text-right font-medium font-body">12.50</div>
+<div class="text-right font-medium font-body">$194.22</div>
+<div class="text-right font-bold text-primary">$2,427.75</div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-7 px-8 py-6 items-center bg-surface-container-low/20 hover:bg-surface-container-low transition-colors">
+<div class="text-sm font-medium text-on-surface">Dec 12, 2023</div>
+<div>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-[0.65rem] font-bold uppercase tracking-wider bg-error-container text-on-error-container backdrop-blur-[2px]">
+                                Sell
+                            </span>
+</div>
+<div class="col-span-2 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs">TS</div>
+<div>
+<div class="font-semibold text-on-surface">Tesla Motors</div>
+<div class="text-[0.7rem] text-on-surface-variant">TSLA • NASDAQ</div>
+</div>
+</div>
+<div class="text-right font-medium font-body">45.00</div>
+<div class="text-right font-medium font-body">$239.10</div>
+<div class="text-right font-bold text-primary">$10,759.50</div>
+</div>
+<!-- Row 3 -->
+<div class="grid grid-cols-7 px-8 py-6 items-center hover:bg-surface-container-low transition-colors">
+<div class="text-sm font-medium text-on-surface">Dec 08, 2023</div>
+<div>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-[0.65rem] font-bold uppercase tracking-wider bg-surface-container-highest text-primary backdrop-blur-[2px]">
+                                Dividend
+                            </span>
+</div>
+<div class="col-span-2 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs">MS</div>
+<div>
+<div class="font-semibold text-on-surface">Microsoft Corp.</div>
+<div class="text-[0.7rem] text-on-surface-variant">MSFT • NASDAQ</div>
+</div>
+</div>
+<div class="text-right font-medium font-body">—</div>
+<div class="text-right font-medium font-body">—</div>
+<div class="text-right font-bold text-secondary">+$342.12</div>
+</div>
+<!-- Row 4 -->
+<div class="grid grid-cols-7 px-8 py-6 items-center bg-surface-container-low/20 hover:bg-surface-container-low transition-colors">
+<div class="text-sm font-medium text-on-surface">Nov 28, 2023</div>
+<div>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-[0.65rem] font-bold uppercase tracking-wider bg-secondary-container text-on-secondary-container backdrop-blur-[2px]">
+                                Buy
+                            </span>
+</div>
+<div class="col-span-2 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs">NV</div>
+<div>
+<div class="font-semibold text-on-surface">Nvidia Corp</div>
+<div class="text-[0.7rem] text-on-surface-variant">NVDA • NASDAQ</div>
+</div>
+</div>
+<div class="text-right font-medium font-body">8.00</div>
+<div class="text-right font-medium font-body">$482.42</div>
+<div class="text-right font-bold text-primary">$3,859.36</div>
+</div>
+<!-- Row 5 -->
+<div class="grid grid-cols-7 px-8 py-6 items-center hover:bg-surface-container-low transition-colors">
+<div class="text-sm font-medium text-on-surface">Nov 15, 2023</div>
+<div>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-[0.65rem] font-bold uppercase tracking-wider bg-error-container text-on-error-container backdrop-blur-[2px]">
+                                Sell
+                            </span>
+</div>
+<div class="col-span-2 flex items-center space-x-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xs">AM</div>
+<div>
+<div class="font-semibold text-on-surface">Amazon.com Inc</div>
+<div class="text-[0.7rem] text-on-surface-variant">AMZN • NASDAQ</div>
+</div>
+</div>
+<div class="text-right font-medium font-body">110.00</div>
+<div class="text-right font-medium font-body">$145.18</div>
+<div class="text-right font-bold text-primary">$15,969.80</div>
+</div>
+</div>
+<!-- Footer of the List Module -->
+<div class="px-8 py-6 bg-surface-container-low/30 flex justify-between items-center">
+<div class="text-[0.75rem] font-label text-on-surface-variant">Showing 5 of 1,248 transactions</div>
+<div class="flex space-x-2">
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-lowest text-outline hover:text-primary transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-primary text-white font-bold text-sm shadow-md">1</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-lowest text-on-surface font-medium text-sm hover:bg-surface-container-high transition-colors active:scale-95">2</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-lowest text-on-surface font-medium text-sm hover:bg-surface-container-high transition-colors active:scale-95">3</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container-lowest text-outline hover:text-primary transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Component (Authority: Footer JSON) -->
+<footer class="bg-[#F7F9FF] dark:bg-[#041627] mt-16 border-t-0">
+<div class="flex flex-col md:flex-row justify-between items-center px-10 py-12 max-w-7xl mx-auto w-full">
+<div class="mb-6 md:mb-0">
+<span class="font-bold text-[#1A2B3C] font-headline text-lg">The Architectural Ledger.</span>
+<p class="text-[0.75rem] text-[#5C6E82] dark:text-[#A0B3C6] font-body tracking-wide mt-1">© 2024 Stability through Clarity.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="text-[0.75rem] font-label text-[#5C6E82] hover:text-[#1A2B3C] dark:hover:text-white transition-all uppercase tracking-widest" href="#">Privacy Policy</a>
+<a class="text-[0.75rem] font-label text-[#5C6E82] hover:text-[#1A2B3C] dark:hover:text-white transition-all uppercase tracking-widest" href="#">Terms of Service</a>
+<a class="text-[0.75rem] font-label text-[#5C6E82] hover:text-[#1A2B3C] dark:hover:text-white transition-all uppercase tracking-widest" href="#">Compliance</a>
+<a class="text-[0.75rem] font-label text-[#5C6E82] hover:text-[#1A2B3C] dark:hover:text-white transition-all uppercase tracking-widest" href="#">Global Markets</a>
+</div>
+</div>
+</footer>
+</main>
+</body></html>

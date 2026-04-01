@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wealthwave-portfolio
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:wealthwave}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.wealthwave.portfolio.domain
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  market-data:
+    fallback-prices:
+      AAPL: 188.52
+      AMZN: 174.32
+      TSLA: 201.18
+      FB: 496.10
+      META: 496.10
+      C: 61.24
+      BND: 72.14
+      CASH: 1

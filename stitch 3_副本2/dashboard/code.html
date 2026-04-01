@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Sovereign Gallery | Portfolio Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "secondary": "#006d37",
+              "on-tertiary-container": "#fb5a48",
+              "on-primary-container": "#8192a7",
+              "error-container": "#ffdad6",
+              "surface-variant": "#d2e4fb",
+              "tertiary-fixed": "#ffdad5",
+              "tertiary-container": "#5c0001",
+              "primary": "#041627",
+              "on-surface-variant": "#44474c",
+              "inverse-primary": "#b7c8de",
+              "error": "#ba1a1a",
+              "surface-container-high": "#d9eaff",
+              "on-secondary-container": "#007239",
+              "on-background": "#0b1d2d",
+              "on-tertiary": "#ffffff",
+              "surface": "#f7f9ff",
+              "on-secondary": "#ffffff",
+              "on-error-container": "#93000a",
+              "on-tertiary-fixed": "#410000",
+              "surface-container-lowest": "#ffffff",
+              "inverse-on-surface": "#e9f1ff",
+              "inverse-surface": "#213243",
+              "primary-fixed-dim": "#b7c8de",
+              "surface-tint": "#4f6073",
+              "surface-container-low": "#eef4ff",
+              "surface-container": "#e4efff",
+              "on-tertiary-fixed-variant": "#910807",
+              "secondary-container": "#7bf8a1",
+              "background": "#f7f9ff",
+              "on-surface": "#0b1d2d",
+              "on-secondary-fixed": "#00210c",
+              "secondary-fixed": "#7efba4",
+              "outline": "#74777d",
+              "on-error": "#ffffff",
+              "surface-dim": "#cadcf2",
+              "on-secondary-fixed-variant": "#005228",
+              "tertiary-fixed-dim": "#ffb4a9",
+              "tertiary": "#350000",
+              "on-primary-fixed-variant": "#38485a",
+              "primary-container": "#1a2b3c",
+              "outline-variant": "#c4c6cd",
+              "surface-bright": "#f7f9ff",
+              "secondary-fixed-dim": "#61de8a",
+              "on-primary-fixed": "#0b1d2d",
+              "on-primary": "#ffffff",
+              "surface-container-highest": "#d2e4fb",
+              "primary-fixed": "#d2e4fb"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-nav {
+            background: rgba(247, 249, 255, 0.8);
+            backdrop-filter: blur(20px);
+        }
+        .premium-gradient {
+            background: linear-gradient(135deg, #041627 0%, #1a2b3c 100%);
+        }
+        .chip-glow {
+            filter: blur(2px);
+            opacity: 0.15;
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col py-8 pr-4 h-screen w-64 fixed left-0 top-0 bg-surface-container-low z-50 shadow-[24px_0_48px_-12px_rgba(11,29,45,0.05)]">
+<div class="px-8 mb-12">
+<h1 class="text-lg font-black text-primary-container font-headline">Wealth Curator</h1>
+<p class="text-[0.75rem] text-on-primary-container uppercase tracking-widest mt-1">Elite Tier</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center space-x-4 bg-surface-container-lowest text-primary rounded-r-full font-bold px-8 py-4 transition-transform duration-300 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center space-x-4 text-on-primary-container px-8 py-4 transition-transform duration-300 hover:translate-x-1 hover:text-primary" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span>Holdings</span>
+</a>
+<a class="flex items-center space-x-4 text-on-primary-container px-8 py-4 transition-transform duration-300 hover:translate-x-1 hover:text-primary" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span>Transactions</span>
+</a>
+<a class="flex items-center space-x-4 text-on-primary-container px-8 py-4 transition-transform duration-300 hover:translate-x-1 hover:text-primary" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span>Market</span>
+</a>
+</nav>
+<div class="px-8 mb-8">
+<button class="w-full py-4 premium-gradient text-white rounded-full font-bold flex items-center justify-center space-x-2 shadow-lg scale-95 active:scale-90 transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+<span>Add Assets</span>
+</button>
+</div>
+<div class="px-8 pt-8 space-y-4">
+<a class="flex items-center space-x-4 text-on-primary-container text-sm hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span>Support</span>
+</a>
+<a class="flex items-center space-x-4 text-on-primary-container text-sm hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 min-h-screen">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 glass-nav flex justify-between items-center w-full px-6 md:px-10 py-6">
+<div>
+<h2 class="text-xl font-bold tracking-tight text-primary font-headline">The Sovereign Gallery</h2>
+</div>
+<div class="flex items-center space-x-6">
+<div class="hidden md:flex bg-surface-container-low rounded-full px-4 py-2 items-center space-x-3">
+<span class="material-symbols-outlined text-on-primary-container" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-48 text-on-surface" placeholder="Search assets..." type="text"/>
+</div>
+<div class="flex items-center space-x-4">
+<button class="text-on-primary-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-on-primary-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-highest flex items-center justify-center border-2 border-surface-container-lowest">
+<img class="w-full h-full object-cover" data-alt="close-up portrait of a professional man in a tailored charcoal suit with soft morning lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaCy3DStRoQR4qVJxx769gy4ZldiZl-ZkQyh5XkOC8ak6AfjhConcbwPe_1jakh1V4xFr1DMSxHrswbzPNSoImA-mJ2cxNF2oFVvKiEtb61hCMiQ_vfJDVjeXliqBaJzEJZX-AP-xY63DznvzivPEn0M0ri1iInMUqet6Y2QgxZtzOLgM2Ah5OtU2K0oi6zwif8eDn1U_dpgbjKY7EeV3DhFnQJBbFw1ZxqRLGLQbayp8B-ju8dshgADC-YgTPfHDDD2BmjmLWjqPi"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Content Area -->
+<div class="px-6 md:px-10 pb-20 pt-8 max-w-7xl mx-auto">
+<!-- Hero Balance Section -->
+<section class="mb-16 pl-0 md:pl-10">
+<span class="text-[0.75rem] font-label font-medium uppercase tracking-[0.05em] text-on-primary-container">Total Portfolio Value</span>
+<div class="flex items-baseline space-x-4 mt-2">
+<h1 class="text-5xl md:text-[3.5rem] font-headline font-extrabold text-primary tracking-tight">$1,482,904.32</h1>
+<div class="relative flex items-center px-3 py-1 bg-secondary-container rounded-full overflow-hidden">
+<div class="chip-glow bg-secondary-container"></div>
+<span class="material-symbols-outlined text-sm text-on-secondary-container mr-1" data-icon="trending_up">trending_up</span>
+<span class="text-xs font-bold text-on-secondary-container">+2.45%</span>
+</div>
+</div>
+</section>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Performance Chart Column -->
+<div class="lg:col-span-8 space-y-8">
+<div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-lg font-headline font-bold text-primary">Performance History</h3>
+<div class="flex space-x-2">
+<button class="px-4 py-1.5 text-xs font-bold rounded-full bg-surface-container-low text-on-primary-container hover:bg-surface-container-high transition-colors">1W</button>
+<button class="px-4 py-1.5 text-xs font-bold rounded-full bg-primary text-white">1M</button>
+<button class="px-4 py-1.5 text-xs font-bold rounded-full bg-surface-container-low text-on-primary-container hover:bg-surface-container-high transition-colors">1Y</button>
+<button class="px-4 py-1.5 text-xs font-bold rounded-full bg-surface-container-low text-on-primary-container hover:bg-surface-container-high transition-colors">ALL</button>
+</div>
+</div>
+<!-- Simulated Chart Area -->
+<div class="relative h-64 w-full flex items-end justify-between space-x-1">
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+<div class="w-full border-t border-surface-container-low"></div>
+<div class="w-full border-t border-surface-container-low"></div>
+<div class="w-full border-t border-surface-container-low"></div>
+<div class="w-full border-t border-surface-container-low"></div>
+</div>
+<!-- Mock Visualization -->
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 40%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 45%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 42%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 50%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 55%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 52%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 60%;"></div>
+<div class="flex-1 bg-surface-container-high rounded-t-sm" style="height: 58%;"></div>
+<div class="flex-1 bg-primary rounded-t-sm" style="height: 70%;"></div>
+<div class="flex-1 bg-primary rounded-t-sm" style="height: 75%;"></div>
+<div class="flex-1 bg-primary rounded-t-sm" style="height: 82%;"></div>
+<div class="flex-1 bg-primary rounded-t-sm" style="height: 85%;"></div>
+<div class="flex-1 bg-primary rounded-t-sm" style="height: 80%;"></div>
+<div class="flex-1 bg-primary rounded-t-sm" style="height: 90%;"></div>
+</div>
+<div class="flex justify-between mt-4 text-[0.65rem] font-label text-on-primary-container uppercase tracking-widest">
+<span>01 MAY</span>
+<span>08 MAY</span>
+<span>15 MAY</span>
+<span>22 MAY</span>
+<span>30 MAY</span>
+</div>
+</div>
+<!-- Asset Allocation Bento Module -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+<h3 class="text-lg font-headline font-bold text-primary mb-6">Allocation</h3>
+<div class="flex items-center space-x-8">
+<div class="relative w-32 h-32 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-low" cx="64" cy="64" fill="transparent" r="54" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-primary" cx="64" cy="64" fill="transparent" r="54" stroke="currentColor" stroke-dasharray="339" stroke-dashoffset="100" stroke-width="12"></circle>
+<circle class="text-surface-variant" cx="64" cy="64" fill="transparent" r="54" stroke="currentColor" stroke-dasharray="339" stroke-dashoffset="240" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-xl font-bold font-headline">72%</span>
+<span class="text-[0.6rem] font-label text-on-primary-container">RISK</span>
+</div>
+</div>
+<ul class="space-y-3 flex-1">
+<li class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<span class="text-sm font-medium">Stocks</span>
+</div>
+<span class="text-sm font-bold">54%</span>
+</li>
+<li class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<span class="text-sm font-medium">Bonds</span>
+</div>
+<span class="text-sm font-bold">22%</span>
+</li>
+<li class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-2 h-2 rounded-full bg-on-primary-container"></div>
+<span class="text-sm font-medium">Cash</span>
+</div>
+<span class="text-sm font-bold">14%</span>
+</li>
+<li class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="text-sm font-medium">Crypto</span>
+</div>
+<span class="text-sm font-bold">10%</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Top Assets Card -->
+<div class="bg-primary-container text-white rounded-lg p-8 shadow-xl flex flex-col justify-between">
+<div>
+<h3 class="text-lg font-headline font-bold mb-4">Market Outlook</h3>
+<p class="text-on-primary-container text-sm leading-relaxed">Global markets show strong resilience in the tech sector. Your portfolio is currently outperforming the S&amp;P 500 by <span class="text-secondary-fixed">1.2%</span>.</p>
+</div>
+<div class="mt-6 flex -space-x-3">
+<div class="w-10 h-10 rounded-full border-2 border-primary-container bg-surface-container-lowest flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="minimalist clean stock market candle stick chart showing upward movement on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-cZn4hqnpW9Rk5kvSSe5iZfrNk8_-kLY8olVLAXvhy_j4vaEFvAr4b29a-Ai1kahv04CUVV19k63sSYmBNbbkdSSdiibccPVl_QGeyLhFyjlkQLQjGsE6XedR5y_LeImXlhWhb2hLPZSgOiD0pDtfMxIdwUu71TAOUtWdR2tT7fqh9F1DroUahZwP_MuQQt2fmQZQlbsw9GEFgxMOat9ht6bql6tJsLeQ1JUdNJs91-S6e8Sdu8lJATcRwVyqqp_50L47ActVjiwS"/>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-primary-container bg-surface-container-lowest flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="close up of a golden bitcoin coin with high-end studio lighting and depth of field" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvBVsq0gQOZGtehv6GRW56rVnXumArt0fJolwdWrD4N6wXpr-0Hx8E5mvgWjdXKfhEmq7QtLf8AUAoTFn6USmEI7CHSyBrOYUnAqhCdChvJZr4ReDxQdN-dIyLsO50kww2FWZ_-fZvJDX7OWLFjVknIC1Zy1rpusBssYQ2bVWjqZXhysj4bdMeRaJsuvICM2HCbcslHuNNJgnRWzj02OZojBhl_HZN4Oj7PpQlVmqJXWkj1I6LuEQaIUwAUw1XLjJcQnYNuPX6o3f0"/>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-primary-container bg-surface-container-lowest flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="abstract flowing glass texture with deep blue and white light reflections" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ4BLjTM35yBPQsMlqmK0IsZCCMYIPdWfIQA1sUJaYEdLFtIRLMyIpArLC3GmRu18yRAnG1xpK9_dQAQSX7qzjvf8IhbS56JZbfxcPEeJc15XPF7oVAuOP-AiBEax5e1jJslg0U2CpGvCwHM3vWAsInjFuVaWYjZUddFJ97NCOOj4R66h1C9ZXV3eekkL2IHNTbSJ0vWkkrlhyLs0siwRN-lEF7DLRW0cRAhe5iaqttNE-JpaAGgDhfNZ74lbTGPfujcKWmhYl3n_9"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Activity Column -->
+<aside class="lg:col-span-4">
+<div class="bg-surface-container-low rounded-lg p-8 h-full">
+<h3 class="text-lg font-headline font-bold text-primary mb-8">Recent Activity</h3>
+<div class="space-y-8">
+<div class="flex items-start space-x-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-secondary" data-icon="shopping_cart">shopping_cart</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<p class="text-sm font-bold text-primary">Bought NVDA</p>
+<span class="text-[0.65rem] font-label text-on-primary-container">2H AGO</span>
+</div>
+<p class="text-xs text-on-primary-container mt-1">12 Shares @ $942.10</p>
+<p class="text-sm font-bold text-primary mt-1">-$11,305.20</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="payments">payments</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<p class="text-sm font-bold text-primary">Dividend: AAPL</p>
+<span class="text-[0.65rem] font-label text-on-primary-container">YESTERDAY</span>
+</div>
+<p class="text-xs text-on-primary-container mt-1">Quarterly Payout</p>
+<p class="text-sm font-bold text-secondary-fixed-variant mt-1">+$428.50</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="sell">sell</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<p class="text-sm font-bold text-primary">Sold BTC</p>
+<span class="text-[0.65rem] font-label text-on-primary-container">MAY 24</span>
+</div>
+<p class="text-xs text-on-primary-container mt-1">0.05 BTC @ $68,400</p>
+<p class="text-sm font-bold text-primary mt-1">+$3,420.00</p>
+</div>
+</div>
+<div class="flex items-start space-x-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="account_balance">account_balance</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center">
+<p class="text-sm font-bold text-primary">Deposit</p>
+<span class="text-[0.65rem] font-label text-on-primary-container">MAY 22</span>
+</div>
+<p class="text-xs text-on-primary-container mt-1">Bank Transfer ****4921</p>
+<p class="text-sm font-bold text-secondary-fixed-variant mt-1">+$5,000.00</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-12 py-3 border border-outline-variant text-on-primary-container rounded-full text-xs font-bold hover:bg-surface-container-highest transition-colors">
+                            VIEW FULL STATEMENT
+                        </button>
+</div>
+</aside>
+</div>
+</div>
+<!-- Footer -->
+<footer class="mt-20 border-t-0 bg-surface-container-low">
+<div class="flex flex-col md:flex-row justify-between items-center px-10 py-12 max-w-7xl mx-auto">
+<div class="mb-6 md:mb-0">
+<span class="font-bold text-primary">The Architectural Ledger</span>
+<p class="text-[0.75rem] font-label text-on-primary-container mt-1">© 2024 The Architectural Ledger. Stability through Clarity.</p>
+</div>
+<div class="flex space-x-8">
+<a class="text-[0.75rem] font-label text-on-primary-container hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-[0.75rem] font-label text-on-primary-container hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-[0.75rem] font-label text-on-primary-container hover:text-primary transition-colors" href="#">Compliance</a>
+<a class="text-[0.75rem] font-label text-on-primary-container hover:text-primary transition-colors" href="#">Global Markets</a>
+</div>
+</div>
+</footer>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 glass-nav px-6 py-4 flex justify-between items-center z-50">
+<a class="flex flex-col items-center space-y-1 text-primary" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-[0.6rem] font-bold">Home</span>
+</a>
+<a class="flex flex-col items-center space-y-1 text-on-primary-container" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="text-[0.6rem]">Assets</span>
+</a>
+<a class="flex flex-col items-center space-y-1 text-on-primary-container" href="#">
+<span class="material-symbols-outlined" data-icon="monitoring">monitoring</span>
+<span class="text-[0.6rem]">Market</span>
+</a>
+<a class="flex flex-col items-center space-y-1 text-on-primary-container" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-[0.6rem]">Profile</span>
+</a>
+</nav>
+</body></html>

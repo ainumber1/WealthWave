@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wealthwave.portfolio.mapper.HoldingMapper">
+    <resultMap id="HoldingMap" type="com.wealthwave.portfolio.domain.Holding">
+        <id column="id" property="id"/>
+        <result column="portfolio_id" property="portfolioId"/>
+        <result column="asset_id" property="assetId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="avg_price" property="avgPrice"/>
+        <result column="cost" property="cost"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="findByPortfolioId" resultMap="HoldingMap">
+        select * from holding where portfolio_id = #{portfolioId} order by updated_at desc
+    </select>
+
+    <select id="findByPortfolioIdAndAssetId" resultMap="HoldingMap">
+        select * from holding where portfolio_id = #{portfolioId} and asset_id = #{assetId}
+    </select>
+
+    <select id="findByPortfolioIdAndTicker" resultMap="HoldingMap">
+        select h.*
+        from holding h
+        join asset a on a.id = h.asset_id
+        where h.portfolio_id = #{portfolioId} and a.ticker = #{ticker}
+    </select>
+
+    <select id="findPage" resultMap="HoldingMap">
+        select h.*
+        from holding h
+        join asset a on a.id = h.asset_id
+        where h.portfolio_id = #{portfolioId}
+        <if test="assetType != null and assetType != ''">
+            and a.asset_type = #{assetType}
+        </if>
+        <if test="ticker != null and ticker != ''">
+            and a.ticker like concat('%', #{ticker}, '%')
+        </if>
+        order by h.updated_at desc, h.id desc
+        limit #{pageSize} offset #{offset}
+    </select>
+
+    <select id="countPage" resultType="long">
+        select count(1)
+        from holding h
+        join asset a on a.id = h.asset_id
+        where h.portfolio_id = #{portfolioId}
+        <if test="assetType != null and assetType != ''">
+            and a.asset_type = #{assetType}
+        </if>
+        <if test="ticker != null and ticker != ''">
+            and a.ticker like concat('%', #{ticker}, '%')
+        </if>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into holding (portfolio_id, asset_id, quantity, avg_price, cost)
+        values (#{portfolioId}, #{assetId}, #{quantity}, #{avgPrice}, #{cost})
+    </insert>
+
+    <update id="update">
+        update holding
+        set quantity = #{quantity},
+            avg_price = #{avgPrice},
+            cost = #{cost},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from holding where id = #{id}
+    </delete>
+</mapper>
