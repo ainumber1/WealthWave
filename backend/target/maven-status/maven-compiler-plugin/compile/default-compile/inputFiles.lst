@@ -31,8 +31,10 @@
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/PortfolioSummaryView.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/TradeRequest.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/TradeResultView.java
+/Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/TransactionOcrResultView.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/TransactionQuery.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/TransactionView.java
+/Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/dto/UpdateTransactionRequest.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/mapper/AssetMapper.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/mapper/HoldingMapper.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/mapper/OrderRecordMapper.java
@@ -44,10 +46,12 @@
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/OrderService.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/PortfolioService.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/ProtectionOrderService.java
+/Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/TransactionOcrService.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/TransactionService.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/AssetServiceImpl.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/MarketDataServiceImpl.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/OrderServiceImpl.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/PortfolioServiceImpl.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/ProtectionOrderServiceImpl.java
+/Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/TransactionOcrServiceImpl.java
 /Users/vigor/Desktop/wealthwave/backend/src/main/java/com/wealthwave/portfolio/service/impl/TransactionServiceImpl.java

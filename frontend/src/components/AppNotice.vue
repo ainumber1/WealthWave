@@ -5,7 +5,7 @@
         <div class="eyebrow">Operation Feedback</div>
         <h3>{{ noticeState.title }}</h3>
         <p v-if="noticeState.message">{{ noticeState.message }}</p>
-        <button class="secondary-pill small-pill" type="button" @click="closeNotice">知道了</button>
+        <button class="secondary-pill small-pill" type="button" @click="closeNotice">Dismiss</button>
       </div>
     </div>
   </transition>

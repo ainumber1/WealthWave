@@ -3,14 +3,14 @@
     <div class="section-head">
       <div>
         <div class="eyebrow">Allocation</div>
-        <h3>资产分布</h3>
+        <h3>Asset Allocation</h3>
       </div>
     </div>
     <div class="allocation-content">
       <div class="donut-shell" :style="{ background: gradient }">
         <div class="donut-core">
           <strong>{{ totalRatio }}</strong>
-          <span>已投资</span>
+          <span>Invested</span>
         </div>
       </div>
       <div class="allocation-list">
@@ -58,7 +58,7 @@ const totalRatio = computed(() => {
 });
 
 const currency = (value) =>
-  new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
 
 const percent = (value) => `${(Number(value || 0) * 100).toFixed(1)}%`;
 </script>

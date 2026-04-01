@@ -147,11 +147,14 @@ public class MarketDataServiceImpl implements MarketDataService {
         if (body == null || !(body.get("price_data") instanceof Map<?, ?> priceData)) {
             return List.of();
         }
+        List<BigDecimal> opens = toDecimalList(priceData.get("open"));
         List<BigDecimal> closes = toDecimalList(priceData.get("close"));
         List<BigDecimal> highs = toDecimalList(priceData.get("high"));
+        List<BigDecimal> lows = toDecimalList(priceData.get("low"));
+        List<BigDecimal> volumes = toDecimalList(priceData.get("volume"));
         List<String> timestamps = toStringList(priceData.get("timestamp"));
 
-        int size = Math.min(closes.size(), Math.min(highs.size(), timestamps.size()));
+        int size = Math.min(timestamps.size(), Math.min(closes.size(), highs.size()));
         if (size == 0) {
             return List.of();
         }
@@ -160,11 +163,11 @@ public class MarketDataServiceImpl implements MarketDataService {
         BigDecimal previousClose = closes.get(0);
         for (int index = 0; index < size; index++) {
             BigDecimal close = closes.get(index);
-            BigDecimal open = index == 0 ? close : previousClose;
-            BigDecimal high = highs.get(index).max(open).max(close);
-            // The upstream payload does not provide low prices, so we infer them from the candle body.
-            BigDecimal low = open.min(close);
-            candles.add(new MarketCandleView(timestamps.get(index), open, high, low, close));
+            BigDecimal open = getDecimalAt(opens, index, index == 0 ? close : previousClose);
+            BigDecimal high = getDecimalAt(highs, index, open.max(close)).max(open).max(close);
+            BigDecimal low = getDecimalAt(lows, index, open.min(close)).min(open).min(close);
+            BigDecimal volume = getDecimalAt(volumes, index, BigDecimal.ZERO);
+            candles.add(new MarketCandleView(timestamps.get(index), open, high, low, close, volume));
             previousClose = close;
         }
         return candles;
@@ -181,10 +184,18 @@ public class MarketDataServiceImpl implements MarketDataService {
             BigDecimal close = base.multiply(BigDecimal.valueOf(97 + ((23 - index) % 6))).divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
             BigDecimal high = open.max(close).multiply(BigDecimal.valueOf(1.006)).setScale(4, RoundingMode.HALF_UP);
             BigDecimal low = open.min(close).multiply(BigDecimal.valueOf(0.996)).setScale(4, RoundingMode.HALF_UP);
-            candles.add(new MarketCandleView(point.toString(), open, high, low, close));
+            BigDecimal volume = BigDecimal.valueOf(350_000L + ((long) (23 - index) * 37_500L));
+            candles.add(new MarketCandleView(point.toString(), open, high, low, close, volume));
             previous = close;
         }
         return candles;
+    }
+
+    private BigDecimal getDecimalAt(List<BigDecimal> values, int index, BigDecimal fallback) {
+        if (index < values.size() && values.get(index) != null) {
+            return values.get(index);
+        }
+        return fallback;
     }
 
     private List<BigDecimal> toDecimalList(Object source) {
