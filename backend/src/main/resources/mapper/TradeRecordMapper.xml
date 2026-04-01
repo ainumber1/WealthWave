@@ -20,6 +20,25 @@
         values (#{portfolioId}, #{assetId}, #{type}, #{quantity}, #{price}, #{fee}, #{amount}, #{realizedProfit}, #{tradeTime})
     </insert>
 
+    <select id="findById" resultMap="TradeRecordMap">
+        select *
+        from trade_record
+        where id = #{id}
+    </select>
+
+    <update id="update">
+        update trade_record
+        set asset_id = #{assetId},
+            type = #{type},
+            quantity = #{quantity},
+            price = #{price},
+            fee = #{fee},
+            amount = #{amount},
+            realized_profit = #{realizedProfit},
+            trade_time = #{tradeTime}
+        where id = #{id}
+    </update>
+
     <select id="findPage" resultMap="TradeRecordMap">
         select tr.*
         from trade_record tr

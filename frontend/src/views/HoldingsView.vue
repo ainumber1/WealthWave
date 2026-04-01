@@ -1,6 +1,6 @@
 <template>
   <AppShell title="Holdings">
-    <section v-if="portfolio" class="holdings-shell">
+    <section v-if="state.loaded" class="holdings-shell">
       <section class="holdings-hero">
         <div>
           <div class="eyebrow">Current Strategy</div>
@@ -154,7 +154,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
 import AppShell from "../components/AppShell.vue";
-import { buyAsset, fetchHoldings, fetchPortfolioDetail, fetchTransactions, sellAsset } from "../api/portfolio";
+import { buyAsset, sellAsset } from "../api/portfolio";
+import { usePortfolioMarketModel } from "../composables/usePortfolioMarketModel";
 import { useNotice } from "../composables/useNotice";
 
 const holdingTabs = [
@@ -166,85 +167,20 @@ const holdingTabs = [
   { value: "CASH", label: "Cash" }
 ];
 
-const assetPresentation = {
-  AAPL: { icon: "A", sector: "Consumer Electronics", theme: "Technology", tone: "stock" },
-  TSLA: { icon: "T", sector: "Mobility Technology", theme: "EV Platforms", tone: "stock" },
-  C: { icon: "C", sector: "Financial Services", theme: "Global Banking", tone: "cash" },
-  BND: { icon: "◫", sector: "US Aggregate Bonds", theme: "Core Fixed Income", tone: "bond" },
-  VXUS: { icon: "◎", sector: "International Equity Fund", theme: "Global Diversification", tone: "fund" },
-  CASHX: { icon: "$", sector: "Cash Reserve", theme: "Liquidity Sleeve", tone: "cash" },
-  BTC: { icon: "₿", sector: "Crypto · Digital Gold", theme: "Store of Value", tone: "crypto" },
-  ETH: { icon: "Ξ", sector: "Crypto · Smart Contracts", theme: "Network Infrastructure", tone: "crypto" }
-};
-
-const supplementalHoldings = [
-  {
-    ticker: "BTC",
-    assetName: "Bitcoin",
-    assetType: "CRYPTO",
-    quantity: 1.2845,
-    avgPrice: 48210,
-    cost: 61945.24,
-    currentPrice: 68420,
-    marketValue: 87825.49,
-    profit: 25880.25,
-    profitRate: 0.4178
-  },
-  {
-    ticker: "ETH",
-    assetName: "Ethereum",
-    assetType: "CRYPTO",
-    quantity: 9.75,
-    avgPrice: 2480,
-    cost: 24180,
-    currentPrice: 3275,
-    marketValue: 31931.25,
-    profit: 7751.25,
-    profitRate: 0.3206
-  },
-  {
-    ticker: "BND",
-    assetName: "Vanguard Total Bond Market ETF",
-    assetType: "BOND",
-    quantity: 420,
-    avgPrice: 71.42,
-    cost: 29996.4,
-    currentPrice: 73.18,
-    marketValue: 30735.6,
-    profit: 739.2,
-    profitRate: 0.0246
-  },
-  {
-    ticker: "VXUS",
-    assetName: "Vanguard Total International Stock ETF",
-    assetType: "FUND",
-    quantity: 365,
-    avgPrice: 58.34,
-    cost: 21294.1,
-    currentPrice: 63.42,
-    marketValue: 23148.3,
-    profit: 1854.2,
-    profitRate: 0.0871
-  },
-  {
-    ticker: "CASHX",
-    assetName: "USD Liquidity Reserve",
-    assetType: "CASH",
-    quantity: 18250,
-    avgPrice: 1,
-    cost: 18250,
-    currentPrice: 1,
-    marketValue: 18250,
-    profit: 0,
-    profitRate: 0
-  }
-];
-
-const portfolio = ref(null);
-const holdings = ref({ records: [], total: 0 });
-const realizedProfits = ref(0);
 const activeTab = ref("ALL");
 const { showNotice } = useNotice();
+const {
+  state,
+  refreshModel,
+  normalizedHoldings,
+  portfolioSummary,
+  realizedProfits,
+  sentimentScore,
+  sentimentLabel,
+  assetPresentation,
+  inferredType
+} = usePortfolioMarketModel();
+
 const addForm = reactive({
   ticker: "BTC",
   quantity: 0.25,
@@ -259,54 +195,11 @@ const removeForm = reactive({
 });
 
 const loadData = async () => {
-  const [portfolioDetail, holdingsPage] = await Promise.all([
-    fetchPortfolioDetail(1),
-    fetchHoldings(1, { page: 1, pageSize: 24 })
-  ]);
-
-  portfolio.value = portfolioDetail;
-  holdings.value = holdingsPage;
-
-  try {
-    const transactions = await fetchTransactions(1, { page: 1, pageSize: 50 });
-    realizedProfits.value = (transactions.records || []).reduce(
-      (sum, item) => sum + Number(item.realizedProfit || 0),
-      0
-    );
-  } catch {
-    realizedProfits.value = 0;
-  }
+  await refreshModel({ force: true });
 };
-
-const inferredType = (holding) => {
-  const ticker = String(holding.ticker || "").toUpperCase();
-  if (["BTC", "ETH", "SOL", "XRP", "DOGE"].includes(ticker)) {
-    return "CRYPTO";
-  }
-  if (["VXUS", "VOO", "QQQ"].includes(ticker) || ticker.includes("FUND") || ticker.includes("ETF")) {
-    return "FUND";
-  }
-  if (ticker === "CASHX" || ticker === "USDX" || ticker === "MMF") {
-    return "CASH";
-  }
-  return String(holding.assetType || "STOCK").toUpperCase();
-};
-
-const enrichedHoldings = computed(() => {
-  const records = [...(holdings.value.records || [])];
-  const existingTickers = new Set(records.map((item) => String(item.ticker || "").toUpperCase()));
-
-  supplementalHoldings.forEach((item) => {
-    if (!existingTickers.has(item.ticker)) {
-      records.push(item);
-    }
-  });
-
-  return records;
-});
 
 const filteredHoldings = computed(() => {
-  const records = enrichedHoldings.value;
+  const records = normalizedHoldings.value;
   if (activeTab.value === "ALL") {
     return records;
   }
@@ -326,24 +219,6 @@ const holdingMeta = (holding) => {
   return assetPresentation[ticker] || fallbackMap[type] || fallbackMap.STOCK;
 };
 
-const sentimentScore = computed(() => {
-  const aggregateProfit = enrichedHoldings.value.reduce((sum, item) => sum + Number(item.profit || 0), 0);
-  const aggregateCost = enrichedHoldings.value.reduce((sum, item) => sum + Number(item.cost || 0), 0);
-  const aggregateRate = aggregateCost ? aggregateProfit / aggregateCost : Number(portfolio.value?.profitRate || 0);
-  const base = Math.min(Math.max(Math.round(aggregateRate * 200 + 40), 18), 92);
-  return base;
-});
-
-const sentimentLabel = computed(() => {
-  if (sentimentScore.value >= 72) {
-    return "Constructive";
-  }
-  if (sentimentScore.value >= 48) {
-    return "Cautious";
-  }
-  return "Defensive";
-});
-
 const currency = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
 const signedCurrency = (value) => `${Number(value || 0) >= 0 ? "+" : "-"}${currency(Math.abs(Number(value || 0)))}`;
@@ -351,17 +226,8 @@ const quantity = (value, holding) => Number(value || 0).toFixed(inferredType(hol
 const percent = (value) => `${(Number(value || 0) * 100).toFixed(1)}%`;
 const profitTone = (value) => (Number(value || 0) >= 0 ? "positive" : "negative");
 
-const displayedTotalValue = computed(() => {
-  const holdingsValue = enrichedHoldings.value.reduce((sum, item) => sum + Number(item.marketValue || 0), 0);
-  return holdingsValue + Number(portfolio.value?.cash || 0);
-});
-
-const displayedProfitRate = computed(() => {
-  const holdingsProfit = enrichedHoldings.value.reduce((sum, item) => sum + Number(item.profit || 0), 0);
-  const holdingsCost = enrichedHoldings.value.reduce((sum, item) => sum + Number(item.cost || 0), 0);
-  const totalCost = holdingsCost + Number(portfolio.value?.cash || 0);
-  return totalCost ? holdingsProfit / totalCost : Number(portfolio.value?.profitRate || 0);
-});
+const displayedTotalValue = computed(() => Number(portfolioSummary.value.totalValue || 0));
+const displayedProfitRate = computed(() => Number(portfolioSummary.value.profitRate || 0));
 
 function defaultTradeTime() {
   return new Date().toISOString().slice(0, 16);

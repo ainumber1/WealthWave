@@ -11,6 +11,7 @@ import com.wealthwave.portfolio.dto.TradeRequest;
 import com.wealthwave.portfolio.dto.TradeResultView;
 import com.wealthwave.portfolio.dto.TransactionQuery;
 import com.wealthwave.portfolio.dto.TransactionView;
+import com.wealthwave.portfolio.dto.UpdateTransactionRequest;
 import com.wealthwave.portfolio.mapper.AssetMapper;
 import com.wealthwave.portfolio.mapper.HoldingMapper;
 import com.wealthwave.portfolio.mapper.PortfolioMapper;
@@ -182,6 +183,44 @@ public class TransactionServiceImpl implements TransactionService {
                 .total(total)
                 .page(page)
                 .pageSize(pageSize)
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public TransactionView updateTransaction(Long transactionId, UpdateTransactionRequest request) {
+        TradeRecord record = tradeRecordMapper.findById(transactionId);
+        if (record == null) {
+            throw new BusinessException("Transaction record not found");
+        }
+
+        Asset asset = assetService.getOrCreateByTicker(request.getTicker());
+        BigDecimal fee = zeroIfNull(request.getFee());
+        BigDecimal grossAmount = request.getPrice().multiply(request.getQuantity());
+
+        record.setAssetId(asset.getId());
+        record.setType(request.getType().toUpperCase());
+        record.setQuantity(request.getQuantity());
+        record.setPrice(request.getPrice());
+        record.setFee(fee);
+        record.setAmount("SELL".equalsIgnoreCase(request.getType()) ? grossAmount.subtract(fee) : grossAmount.add(fee));
+        record.setTradeTime(request.getTradeTime());
+        if ("BUY".equalsIgnoreCase(request.getType())) {
+            record.setRealizedProfit(BigDecimal.ZERO);
+        }
+
+        tradeRecordMapper.update(record);
+        return TransactionView.builder()
+                .id(record.getId())
+                .type(record.getType())
+                .ticker(asset.getTicker())
+                .assetName(asset.getName())
+                .quantity(record.getQuantity())
+                .price(record.getPrice())
+                .amount(record.getAmount())
+                .fee(record.getFee())
+                .realizedProfit(record.getRealizedProfit())
+                .tradeTime(record.getTradeTime())
                 .build();
     }
 

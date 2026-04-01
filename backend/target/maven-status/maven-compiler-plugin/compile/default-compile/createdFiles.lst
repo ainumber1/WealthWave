@@ -1,12 +1,16 @@
 com/wealthwave/portfolio/service/MarketDataService.class
+com/wealthwave/portfolio/dto/TransactionOcrResultView$TransactionOcrResultViewBuilder.class
 com/wealthwave/portfolio/common/GlobalExceptionHandler.class
 com/wealthwave/portfolio/dto/TradeResultView.class
 com/wealthwave/portfolio/dto/HoldingQuery.class
 com/wealthwave/portfolio/service/impl/OrderServiceImpl.class
+com/wealthwave/portfolio/dto/UpdateTransactionRequest.class
+com/wealthwave/portfolio/service/TransactionOcrService.class
 com/wealthwave/portfolio/dto/MarketAssetView$MarketAssetViewBuilder.class
 com/wealthwave/portfolio/dto/PageResponse.class
 com/wealthwave/portfolio/dto/PerformancePointView.class
 com/wealthwave/portfolio/service/impl/ProtectionOrderServiceImpl.class
+com/wealthwave/portfolio/service/impl/TransactionOcrServiceImpl.class
 com/wealthwave/portfolio/mapper/OrderRecordMapper.class
 com/wealthwave/portfolio/domain/OrderRecord.class
 com/wealthwave/portfolio/config/MarketDataProperties.class
@@ -23,6 +27,7 @@ com/wealthwave/portfolio/dto/TradeRequest.class
 com/wealthwave/portfolio/mapper/HoldingMapper.class
 com/wealthwave/portfolio/service/AssetService.class
 com/wealthwave/portfolio/dto/HoldingView$HoldingViewBuilder.class
+com/wealthwave/portfolio/dto/TransactionOcrResultView.class
 com/wealthwave/portfolio/dto/CreatePortfolioRequest.class
 com/wealthwave/portfolio/service/PortfolioService.class
 com/wealthwave/portfolio/mapper/AssetMapper.class

@@ -10,6 +10,10 @@ import java.util.List;
 public interface TradeRecordMapper {
     void insert(TradeRecord tradeRecord);
 
+    TradeRecord findById(@Param("id") Long id);
+
+    void update(TradeRecord tradeRecord);
+
     List<TradeRecord> findPage(@Param("portfolioId") Long portfolioId,
                                @Param("type") String type,
                                @Param("ticker") String ticker,

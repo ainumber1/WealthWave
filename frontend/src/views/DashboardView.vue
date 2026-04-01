@@ -1,6 +1,6 @@
 <template>
   <AppShell title="Portfolio Overview" @open-trade="scrollToTrade">
-    <section v-if="portfolio" class="dashboard-shell">
+    <section v-if="state.loaded" class="dashboard-shell">
       <section class="panel dashboard-hero-panel">
         <div class="dashboard-hero-copy">
           <div class="eyebrow">Total Portfolio Value</div>
@@ -18,12 +18,48 @@
           <div class="hero-profit" :class="profitTone(portfolio.profit)">
             {{ signedMoney(portfolio.profit) }} · {{ percent(portfolio.profitRate) }}
           </div>
-          <p>{{ portfolio.description }}</p>
-          <div class="hero-ribbon">
-            <span>Rate basis: March 2026 reference</span>
-            <span>{{ topHoldings.length }} Top Holdings Tracked</span>
-            <span>{{ activeAssetClassLabel }} Focus</span>
-          </div>
+          <section class="hero-line-panel">
+            <div class="hero-line-head">
+              <div>
+                <span class="eyebrow">Portfolio Value Trend</span>
+                <strong>{{ basisLabel }} to latest mark</strong>
+              </div>
+              <span class="mini-chip soft">{{ latestRefreshLabel }}</span>
+            </div>
+            <svg
+              v-if="portfolioLineSeries.length"
+              class="hero-line-chart"
+              viewBox="0 0 860 240"
+              role="img"
+              aria-label="Total portfolio value trend"
+            >
+              <defs>
+                <linearGradient id="portfolio-line-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(10, 33, 59, 0.24)" />
+                  <stop offset="100%" stop-color="rgba(10, 33, 59, 0.02)" />
+                </linearGradient>
+              </defs>
+              <path :d="portfolioAreaPath" class="hero-line-area"></path>
+              <path :d="portfolioLinePath" class="hero-line-stroke"></path>
+              <circle
+                v-for="point in portfolioLineSeries"
+                :key="point.label"
+                :cx="point.x"
+                :cy="point.y"
+                r="4"
+                class="hero-line-dot"
+              ></circle>
+              <text
+                v-for="point in portfolioLineSeries"
+                :key="`${point.label}-label`"
+                :x="point.x"
+                y="228"
+                class="hero-line-label"
+              >
+                {{ point.label }}
+              </text>
+            </svg>
+          </section>
         </div>
         <div class="dashboard-summary-grid">
           <SummaryCard label="Available Cash" :value="formatMoney(portfolio.cash)" hint="Ready for contributions and rebalancing" />
@@ -158,12 +194,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppShell from "../components/AppShell.vue";
 import SummaryCard from "../components/SummaryCard.vue";
 import TradePanel from "../components/TradePanel.vue";
-import { fetchPortfolioDetail } from "../api/portfolio";
+import { usePortfolioMarketModel } from "../composables/usePortfolioMarketModel";
 
 const currencyOptions = [
   { code: "USD", label: "USD · US Dollar", rate: 1, locale: "en-US", currency: "USD" },
@@ -180,158 +216,129 @@ const assetClassOptions = [
   { value: "CASH", label: "Cash" },
   { value: "FUND", label: "Funds" }
 ];
+const {
+  state,
+  refreshModel,
+  startLivePricing,
+  portfolioSummary,
+  allocationItems,
+  allocationGradient,
+  allocationRiskScore,
+  performanceHistoryByType,
+  recentActivityByType,
+  topHoldings,
+  basisDate,
+  normalizedHoldings
+} = usePortfolioMarketModel();
 
-const assetClassProfiles = {
-  STOCK: {
-    share: 0.46,
-    weight: 0.82,
-    icon: "◆",
-    activityTone: "stock",
-    series: [0.68, 0.72, 0.70, 0.77, 0.82, 0.79, 0.87, 0.85, 0.93, 0.98, 0.91, 1.04],
-    activities: [
-      { title: "Bought NVDA", subtitle: "12 shares at a rebalance entry", amountFactor: -0.081, timestamp: "2H AGO" },
-      { title: "Trimmed MSFT", subtitle: "Reduced concentration after rally", amountFactor: 0.034, timestamp: "YESTERDAY" },
-      { title: "Added AAPL", subtitle: "Long-term compounder position", amountFactor: -0.052, timestamp: "MAR 29" },
-      { title: "Collected Dividend", subtitle: "Equity income distribution", amountFactor: 0.008, timestamp: "MAR 26" }
-    ]
-  },
-  BOND: {
-    share: 0.18,
-    weight: 0.34,
-    icon: "◼",
-    activityTone: "bond",
-    series: [0.79, 0.81, 0.8, 0.83, 0.85, 0.84, 0.86, 0.87, 0.88, 0.9, 0.89, 0.91],
-    activities: [
-      { title: "Bought Treasury ETF", subtitle: "Duration added for balance", amountFactor: -0.024, timestamp: "4H AGO" },
-      { title: "Coupon Posted", subtitle: "Semi-annual bond income", amountFactor: 0.006, timestamp: "YESTERDAY" },
-      { title: "Rebalanced Credit Sleeve", subtitle: "Shifted toward higher quality", amountFactor: -0.012, timestamp: "MAR 28" },
-      { title: "Fund Distribution", subtitle: "Monthly fixed-income payout", amountFactor: 0.004, timestamp: "MAR 24" }
-    ]
-  },
-  CRYPTO: {
-    share: 0.1,
-    weight: 0.94,
-    icon: "₿",
-    activityTone: "crypto",
-    series: [0.54, 0.62, 0.58, 0.71, 0.76, 0.73, 0.88, 0.84, 0.96, 1.05, 0.98, 1.12],
-    activities: [
-      { title: "Bought BTC", subtitle: "Added 0.05 BTC on weakness", amountFactor: -0.019, timestamp: "1H AGO" },
-      { title: "Sold ETH", subtitle: "Scaled out after momentum run", amountFactor: 0.016, timestamp: "YESTERDAY" },
-      { title: "USDT Transfer", subtitle: "Stablecoin reserve funded", amountFactor: 0.009, timestamp: "MAR 30" },
-      { title: "Cold Wallet Move", subtitle: "Security allocation update", amountFactor: -0.003, timestamp: "MAR 25" }
-    ]
-  },
-  CASH: {
-    share: 0.14,
-    weight: 0.08,
-    icon: "$",
-    activityTone: "cash",
-    series: [0.9, 0.9, 0.91, 0.91, 0.92, 0.92, 0.93, 0.93, 0.94, 0.94, 0.95, 0.95],
-    activities: [
-      { title: "Cash Deposit", subtitle: "Bank transfer into portfolio", amountFactor: 0.083, timestamp: "TODAY" },
-      { title: "Fee Sweep", subtitle: "Monthly platform and custody fees", amountFactor: -0.002, timestamp: "YESTERDAY" },
-      { title: "Interest Posted", subtitle: "Cash yield accrual", amountFactor: 0.0015, timestamp: "MAR 28" },
-      { title: "Reserve Updated", subtitle: "Target liquidity restored", amountFactor: 0.012, timestamp: "MAR 24" }
-    ]
-  },
-  FUND: {
-    share: 0.12,
-    weight: 0.48,
-    icon: "◎",
-    activityTone: "fund",
-    series: [0.73, 0.75, 0.76, 0.79, 0.82, 0.81, 0.84, 0.85, 0.88, 0.9, 0.92, 0.95],
-    activities: [
-      { title: "Bought Global Fund", subtitle: "Added diversified fund exposure", amountFactor: -0.028, timestamp: "3H AGO" },
-      { title: "Distribution Received", subtitle: "Quarterly fund payout", amountFactor: 0.007, timestamp: "YESTERDAY" },
-      { title: "Fund Rebalance", subtitle: "Shifted toward developed markets", amountFactor: -0.011, timestamp: "MAR 27" },
-      { title: "NAV Update", subtitle: "End-of-day valuation adjustment", amountFactor: 0.004, timestamp: "MAR 23" }
-    ]
-  }
-};
-
-const allocationPalette = {
-  STOCK: "#061a2f",
-  BOND: "#b7d2f4",
-  CASH: "#8ca3c1",
-  CRYPTO: "#0d9149",
-  FUND: "#5f7ea5"
-};
-
-const portfolio = ref(null);
+const portfolio = computed(() => portfolioSummary.value);
 const selectedCurrency = ref("USD");
 const activeAssetClass = ref("STOCK");
 const tradeAnchor = ref(null);
 const route = useRoute();
 const router = useRouter();
+let stopLivePricing = null;
 
 const activeCurrency = computed(() => currencyOptions.find((item) => item.code === selectedCurrency.value) || currencyOptions[0]);
-const activeProfile = computed(() => assetClassProfiles[activeAssetClass.value]);
 const activeAssetClassLabel = computed(() => assetClassOptions.find((item) => item.value === activeAssetClass.value)?.label || "Stocks");
+const basisLabel = computed(() =>
+  new Date(`${basisDate}T00:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+);
+const latestRefreshLabel = computed(() => {
+  if (!state.latestRefreshAt) {
+    return `${activeAssetClassLabel.value} Focus`;
+  }
+  return `Latest sync ${new Date(state.latestRefreshAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+});
 
-const performanceLabels = ["01 MAY", "04 MAY", "07 MAY", "10 MAY", "13 MAY", "16 MAY", "19 MAY", "22 MAY", "24 MAY", "27 MAY", "29 MAY", "31 MAY"];
+const portfolioHistory = computed(() => {
+  const holdings = normalizedHoldings.value || [];
+  const datedSeries = holdings
+    .filter((item) => item.assetType !== "CASH" && item.history?.length)
+    .map((item) => ({
+      quantity: Number(item.quantity || 0),
+      points: item.history
+    }));
+
+  if (!datedSeries.length) {
+    return [];
+  }
+
+  const cashValue = Number(portfolio.value?.cash || 0);
+  const labels = datedSeries[0].points.map((point) => point.date);
+
+  return labels.map((date, index) => {
+    const holdingsValue = datedSeries.reduce((sum, item) => {
+      const point = item.points[index] || item.points[item.points.length - 1];
+      return sum + Number(point?.close || 0) * item.quantity;
+    }, 0);
+    return {
+      date,
+      value: holdingsValue + cashValue
+    };
+  });
+});
+
+const portfolioLineSeries = computed(() => {
+  const points = portfolioHistory.value;
+  if (!points.length) {
+    return [];
+  }
+
+  const values = points.map((point) => Number(point.value || 0));
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values);
+  const range = Math.max(max - min, 1);
+
+  return points.map((point, index) => {
+    const x = 28 + (index / Math.max(points.length - 1, 1)) * 804;
+    const y = 24 + (1 - (Number(point.value || 0) - min) / range) * 156;
+    return {
+      ...point,
+      label: point.date.slice(5).replace("-", "/"),
+      x: Number(x.toFixed(2)),
+      y: Number(y.toFixed(2))
+    };
+  });
+});
+
+const portfolioLinePath = computed(() => {
+  if (!portfolioLineSeries.value.length) {
+    return "";
+  }
+  return portfolioLineSeries.value
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
+    .join(" ");
+});
+
+const portfolioAreaPath = computed(() => {
+  if (!portfolioLineSeries.value.length) {
+    return "";
+  }
+  const first = portfolioLineSeries.value[0];
+  const last = portfolioLineSeries.value[portfolioLineSeries.value.length - 1];
+  return `${portfolioLinePath.value} L ${last.x} 196 L ${first.x} 196 Z`;
+});
 
 const loadData = async () => {
-  portfolio.value = await fetchPortfolioDetail(1);
+  await refreshModel({ force: true });
 };
 
-const topHoldings = computed(() => (portfolio.value?.holdings || []).slice(0, 4));
-
 const performanceBars = computed(() => {
-  const total = Number(portfolio.value?.totalValue || 0);
-  const profile = activeProfile.value;
-  const series = profile?.series || [];
-  const values = series.map((point) => total * profile.share * point);
+  const series = performanceHistoryByType.value[activeAssetClass.value] || [];
+  const values = series.map((point) => Number(point.value || 0));
   const max = Math.max(...values, 1);
 
-  return performanceLabels.map((label, index) => ({
-    label,
-    value: values[index] || 0,
-    height: Math.max(Math.round(((values[index] || 0) / max) * 100), 12),
+  return series.map((point, index) => ({
+    label: point.label,
+    value: point.value || 0,
+    height: Math.max(Math.round(((point.value || 0) / max) * 100), 12),
     emphasized: index >= 7
   }));
 });
 
 const recentActivity = computed(() => {
-  const total = Number(portfolio.value?.totalValue || 0);
-  const profile = activeProfile.value;
-  return (profile?.activities || []).map((item) => ({
-    ...item,
-    icon: profile.icon,
-    tone: profile.activityTone,
-    amount: total * item.amountFactor
-  }));
-});
-
-const allocationItems = computed(() => {
-  return assetClassOptions.map((option) => {
-    const profile = assetClassProfiles[option.value];
-    return {
-      key: option.value,
-      label: option.label,
-      ratio: profile.share,
-      percentLabel: `${(profile.share * 100).toFixed(0)}%`,
-      color: allocationPalette[option.value]
-    };
-  });
-});
-
-const allocationGradient = computed(() => {
-  let offset = 0;
-  const segments = allocationItems.value.map((item) => {
-    const start = Math.round(offset * 100);
-    offset += item.ratio;
-    const end = Math.round(offset * 100);
-    return `${item.color} ${start}% ${end}%`;
-  });
-  return `conic-gradient(${segments.join(", ")})`;
-});
-
-const allocationRiskScore = computed(() => {
-  const weightedRisk = assetClassOptions.reduce((sum, option) => {
-    const profile = assetClassProfiles[option.value];
-    return sum + profile.share * profile.weight;
-  }, 0);
-  return Math.round(weightedRisk * 100);
+  return recentActivityByType.value[activeAssetClass.value] || [];
 });
 
 const convertMoney = (value) => Number(value || 0) * activeCurrency.value.rate;
@@ -360,7 +367,17 @@ const scrollToTrade = () => {
   tradeAnchor.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-onMounted(loadData);
+onMounted(async () => {
+  await loadData();
+  stopLivePricing = startLivePricing();
+});
+
+onUnmounted(() => {
+  if (stopLivePricing) {
+    stopLivePricing();
+    stopLivePricing = null;
+  }
+});
 
 watch(
   () => route.query.focus,

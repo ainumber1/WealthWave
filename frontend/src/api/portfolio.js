@@ -40,6 +40,22 @@ export const fetchTransactions = async (portfolioId, params = {}) => {
   return data.data;
 };
 
+export const parseTransactionImage = async (file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await http.post("/transactions/ocr", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data"
+    }
+  });
+  return data.data;
+};
+
+export const updateTransaction = async (transactionId, payload) => {
+  const { data } = await http.patch(`/transactions/${transactionId}`, payload);
+  return data.data;
+};
+
 export const createOrder = async (payload) => {
   const { data } = await http.post("/orders", payload);
   return data;
