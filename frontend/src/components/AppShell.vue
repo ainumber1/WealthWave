@@ -3,7 +3,7 @@
     <aside class="side-nav">
       <div class="brand-block">
         <h1>WealthWave</h1>
-        <p>Portfolio Atelier</p>
+        <p>Portfolio Workspace</p>
       </div>
       <nav class="nav-links">
         <RouterLink v-for="item in navItems" :key="item.to" :to="item.to" class="nav-link">
@@ -12,8 +12,7 @@
         </RouterLink>
       </nav>
       <div class="nav-footer">
-        <button class="primary-pill" @click="handleQuickTrade">快捷交易</button>
-        <p>单用户模式，无需登录认证</p>
+        <p>Single-user mode, no sign-in required</p>
       </div>
     </aside>
     <div class="content-shell">
@@ -35,7 +34,6 @@
 </template>
 
 <script setup>
-import { useRoute, useRouter } from "vue-router";
 
 const props = defineProps({
   title: {
@@ -43,24 +41,6 @@ const props = defineProps({
     required: true
   }
 });
-
-const emit = defineEmits(["open-trade"]);
-const router = useRouter();
-const route = useRoute();
-
-const handleQuickTrade = async () => {
-  if (route.path === "/dashboard") {
-    emit("open-trade");
-    return;
-  }
-  await router.push({
-    path: "/dashboard",
-    query: {
-      focus: "trade",
-      t: String(Date.now())
-    }
-  });
-};
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: "◫" },

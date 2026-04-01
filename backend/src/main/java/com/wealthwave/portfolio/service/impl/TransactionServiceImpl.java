@@ -68,7 +68,17 @@ public class TransactionServiceImpl implements TransactionService {
         }
 
         portfolioMapper.updateCash(portfolio.getId(), portfolio.getCash().subtract(tradeAmount));
-        insertTradeRecord(portfolio.getId(), asset.getId(), "BUY", request.getQuantity(), request.getPrice(), fee, tradeAmount, BigDecimal.ZERO);
+        insertTradeRecord(
+                portfolio.getId(),
+                asset.getId(),
+                "BUY",
+                request.getQuantity(),
+                request.getPrice(),
+                fee,
+                tradeAmount,
+                BigDecimal.ZERO,
+                request.getTradeTime()
+        );
         if (request.getStopLossPrice() != null || request.getTakeProfitPrice() != null) {
             protectionOrderService.createProtectionOrdersForFilledBuy(
                     portfolio.getId(),
@@ -117,7 +127,17 @@ public class TransactionServiceImpl implements TransactionService {
 
         BigDecimal netCash = request.getPrice().multiply(request.getQuantity()).subtract(fee);
         portfolioMapper.updateCash(portfolio.getId(), portfolio.getCash().add(netCash));
-        insertTradeRecord(portfolio.getId(), asset.getId(), "SELL", request.getQuantity(), request.getPrice(), fee, netCash, realizedProfit);
+        insertTradeRecord(
+                portfolio.getId(),
+                asset.getId(),
+                "SELL",
+                request.getQuantity(),
+                request.getPrice(),
+                fee,
+                netCash,
+                realizedProfit,
+                request.getTradeTime()
+        );
 
         Holding latestHolding = remainingQuantity.compareTo(BigDecimal.ZERO) == 0
                 ? new Holding()
@@ -166,7 +186,7 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     private void insertTradeRecord(Long portfolioId, Long assetId, String type, BigDecimal quantity, BigDecimal price,
-                                   BigDecimal fee, BigDecimal amount, BigDecimal realizedProfit) {
+                                   BigDecimal fee, BigDecimal amount, BigDecimal realizedProfit, LocalDateTime tradeTime) {
         TradeRecord record = new TradeRecord();
         record.setPortfolioId(portfolioId);
         record.setAssetId(assetId);
@@ -176,7 +196,7 @@ public class TransactionServiceImpl implements TransactionService {
         record.setFee(fee);
         record.setAmount(amount);
         record.setRealizedProfit(realizedProfit);
-        record.setTradeTime(LocalDateTime.now());
+        record.setTradeTime(tradeTime == null ? LocalDateTime.now() : tradeTime);
         tradeRecordMapper.insert(record);
     }
 

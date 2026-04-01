@@ -1,5 +1,5 @@
 <template>
-  <AppShell title="交易与订单">
+  <AppShell title="Transactions & Orders">
     <section class="table-hero">
       <div>
         <div class="eyebrow">Chronicle</div>
@@ -13,15 +13,15 @@
         <div class="section-head">
           <div>
             <div class="eyebrow">Trades</div>
-            <h3>成交记录</h3>
+            <h3>Trade History</h3>
           </div>
           <div class="mini-chip soft">Activity Feed</div>
         </div>
         <div class="filter-bar compact">
           <label>
-            <span>类型</span>
+            <span>Type</span>
             <select v-model="tradeFilters.type" @change="loadTransactions(1)">
-              <option value="">全部</option>
+              <option value="">All</option>
               <option value="BUY">BUY</option>
               <option value="SELL">SELL</option>
             </select>
@@ -30,7 +30,7 @@
             <span>Ticker</span>
             <input v-model.trim="tradeFilters.ticker" placeholder="AAPL" @keyup.enter="loadTransactions(1)" />
           </label>
-          <button class="secondary-pill small-pill" type="button" @click="loadTransactions(1)">筛选</button>
+          <button class="secondary-pill small-pill" type="button" @click="loadTransactions(1)">Filter</button>
         </div>
         <div class="timeline">
           <article v-for="item in transactions.records || []" :key="item.id" class="timeline-row">
@@ -40,15 +40,15 @@
                 <strong>{{ item.assetName }}</strong>
                 <span class="mini-chip" :class="item.type === 'BUY' ? 'buy' : 'sell'">{{ item.type }}</span>
               </div>
-              <p>{{ item.ticker }} · {{ number(item.quantity) }} 股 · {{ currency(item.price) }}</p>
-              <small>金额 {{ currency(item.amount) }} · 手续费 {{ currency(item.fee) }}</small>
+              <p>{{ item.ticker }} · {{ number(item.quantity) }} shares · {{ currency(item.price) }}</p>
+              <small>Amount {{ currency(item.amount) }} · Fee {{ currency(item.fee) }}</small>
             </div>
           </article>
         </div>
         <div class="pager">
-          <button class="secondary-pill small-pill" type="button" :disabled="tradePage <= 1" @click="loadTransactions(tradePage - 1)">上一页</button>
-          <span>第 {{ tradePage }} / {{ tradeTotalPages }} 页</span>
-          <button class="secondary-pill small-pill" type="button" :disabled="tradePage >= tradeTotalPages" @click="loadTransactions(tradePage + 1)">下一页</button>
+          <button class="secondary-pill small-pill" type="button" :disabled="tradePage <= 1" @click="loadTransactions(tradePage - 1)">Previous</button>
+          <span>Page {{ tradePage }} / {{ tradeTotalPages }}</span>
+          <button class="secondary-pill small-pill" type="button" :disabled="tradePage >= tradeTotalPages" @click="loadTransactions(tradePage + 1)">Next</button>
         </div>
       </section>
 
@@ -56,15 +56,15 @@
         <div class="section-head">
           <div>
             <div class="eyebrow">Orders</div>
-            <h3>订单簿</h3>
+            <h3>Order Book</h3>
           </div>
           <div class="mini-chip soft">Working Orders</div>
         </div>
         <div class="filter-bar compact">
           <label>
-            <span>状态</span>
+            <span>Status</span>
             <select v-model="orderFilters.status" @change="loadOrders(1)">
-              <option value="">全部</option>
+              <option value="">All</option>
               <option value="PENDING">PENDING</option>
               <option value="FILLED">FILLED</option>
               <option value="CANCELLED">CANCELLED</option>
@@ -74,7 +74,7 @@
             <span>Ticker</span>
             <input v-model.trim="orderFilters.ticker" placeholder="TSLA" @keyup.enter="loadOrders(1)" />
           </label>
-          <button class="secondary-pill small-pill" type="button" @click="loadOrders(1)">筛选</button>
+          <button class="secondary-pill small-pill" type="button" @click="loadOrders(1)">Filter</button>
         </div>
         <div class="order-stack">
           <article v-for="order in orders.records || []" :key="order.orderId" class="order-row">
@@ -96,15 +96,15 @@
                 type="button"
                 @click="handleCancel(order.orderId)"
               >
-                取消
+                Cancel
               </button>
             </div>
           </article>
         </div>
         <div class="pager">
-          <button class="secondary-pill small-pill" type="button" :disabled="orderPage <= 1" @click="loadOrders(orderPage - 1)">上一页</button>
-          <span>第 {{ orderPage }} / {{ orderTotalPages }} 页</span>
-          <button class="secondary-pill small-pill" type="button" :disabled="orderPage >= orderTotalPages" @click="loadOrders(orderPage + 1)">下一页</button>
+          <button class="secondary-pill small-pill" type="button" :disabled="orderPage <= 1" @click="loadOrders(orderPage - 1)">Previous</button>
+          <span>Page {{ orderPage }} / {{ orderTotalPages }}</span>
+          <button class="secondary-pill small-pill" type="button" :disabled="orderPage >= orderTotalPages" @click="loadOrders(orderPage + 1)">Next</button>
         </div>
       </section>
     </div>
@@ -149,8 +149,8 @@ const loadOrders = async (page = orderPage.value) => {
 const handleCancel = async (orderId) => {
   await cancelOrder(orderId);
   showNotice({
-    title: "订单已取消",
-    message: `订单 #${orderId} 已从待成交状态取消。`
+    title: "Order cancelled",
+    message: `Order #${orderId} was cancelled before execution.`
   });
   await loadOrders(orderPage.value);
 };
@@ -159,10 +159,10 @@ const tradeTotalPages = computed(() => Math.max(Math.ceil((transactions.value.to
 const orderTotalPages = computed(() => Math.max(Math.ceil((orders.value.total || 0) / pageSize), 1));
 
 const currency = (value) =>
-  new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
 const number = (value) => Number(value || 0).toFixed(4);
 const formatTime = (value) =>
-  value ? new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "-";
+  value ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "-";
 
 onMounted(async () => {
   await loadTransactions();

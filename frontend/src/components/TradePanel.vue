@@ -3,10 +3,10 @@
     <div class="section-head">
       <div>
         <div class="eyebrow">Execution</div>
-        <h3>买卖与挂单</h3>
+        <h3>Trading Actions</h3>
       </div>
       <div class="ticket-meta">
-        <div class="mini-chip">{{ currentQuote ? `现价 ${currency(currentQuote.price)}` : "读取行情中" }}</div>
+        <div class="mini-chip">{{ currentQuote ? `Last ${currency(currentQuote.price)}` : "Loading quote" }}</div>
         <div class="mini-chip soft">Fee {{ currency(tradeForm.fee) }}</div>
       </div>
     </div>
@@ -27,84 +27,84 @@
         <div class="ticket-title-row">
           <div>
             <div class="eyebrow">Quick Trade</div>
-            <h4>即时买卖</h4>
+            <h4>Instant Buy/Sell</h4>
           </div>
           <span class="top-chip">Market Fill</span>
         </div>
         <div class="field-grid">
           <label>
-            <span>证券代码</span>
+            <span>Ticker</span>
             <select v-model="tradeForm.ticker" @change="handleTickerChange">
               <option v-for="asset in marketAssets" :key="asset.ticker" :value="asset.ticker">{{ asset.ticker }} · {{ asset.name }}</option>
             </select>
           </label>
           <label>
-            <span>数量</span>
+            <span>Quantity</span>
             <input v-model.number="tradeForm.quantity" type="number" step="0.0001" min="0.0001" inputmode="decimal" />
           </label>
           <label>
-            <span>成交价格</span>
+            <span>Execution Price</span>
             <input :value="currency(currentQuote?.price)" type="text" readonly />
           </label>
           <label>
-            <span>固定手续费</span>
+            <span>Fixed Fee</span>
             <input :value="currency(tradeForm.fee)" type="text" readonly />
           </label>
           <label>
-            <span>止损价</span>
-            <input v-model.number="tradeForm.stopLossPrice" type="number" step="0.0001" min="0.0001" inputmode="decimal" placeholder="可选" />
+            <span>Stop Loss</span>
+            <input v-model.number="tradeForm.stopLossPrice" type="number" step="0.0001" min="0.0001" inputmode="decimal" placeholder="Optional" />
           </label>
           <label>
-            <span>止盈价</span>
-            <input v-model.number="tradeForm.takeProfitPrice" type="number" step="0.0001" min="0.0001" inputmode="decimal" placeholder="可选" />
+            <span>Take Profit</span>
+            <input v-model.number="tradeForm.takeProfitPrice" type="number" step="0.0001" min="0.0001" inputmode="decimal" placeholder="Optional" />
           </label>
         </div>
         <div class="action-row">
-          <button class="primary-pill" type="button" @click="handleBuy">买入</button>
-          <button class="secondary-pill danger" type="button" @click="handleSell">卖出</button>
+          <button class="primary-pill" type="button" @click="handleBuy">Buy</button>
+          <button class="secondary-pill danger" type="button" @click="handleSell">Sell</button>
         </div>
-        <p class="trade-note">快速买卖使用行情源当前价格和固定手续费；数量可自定义，需要自定义价格时请使用挂单模块。</p>
+        <p class="trade-note">Instant trades use the latest market quote and a fixed fee. Quantities are customizable. Use the order ticket for custom pricing.</p>
       </form>
 
       <form class="trade-form order-form" @submit.prevent="submitOrder">
         <div class="ticket-title-row">
           <div>
             <div class="eyebrow">Order Ticket</div>
-            <h4>挂单委托</h4>
+            <h4>Create Order</h4>
           </div>
           <span class="top-chip">Limit / Market</span>
         </div>
         <div class="field-grid">
           <label>
-            <span>证券代码</span>
+            <span>Ticker</span>
             <select v-model="orderForm.ticker">
               <option v-for="asset in marketAssets" :key="`order-${asset.ticker}`" :value="asset.ticker">{{ asset.ticker }} · {{ asset.name }}</option>
             </select>
           </label>
           <label>
-            <span>订单类型</span>
+            <span>Order Type</span>
             <select v-model="orderForm.type">
               <option value="LIMIT">LIMIT</option>
               <option value="MARKET">MARKET</option>
             </select>
           </label>
           <label>
-            <span>方向</span>
+            <span>Side</span>
             <select v-model="orderForm.side">
               <option value="BUY">BUY</option>
               <option value="SELL">SELL</option>
             </select>
           </label>
           <label>
-            <span>数量</span>
+            <span>Quantity</span>
             <input v-model.number="orderForm.quantity" type="number" step="0.0001" min="0.0001" />
           </label>
           <label>
-            <span>限价</span>
+            <span>Limit Price</span>
             <input v-model.number="orderForm.price" type="number" step="0.0001" min="0.0001" />
           </label>
           <label>
-            <span>触发类型</span>
+            <span>Trigger Type</span>
             <select v-model="orderForm.triggerType">
               <option value="NONE">NONE</option>
               <option value="STOP_LOSS">STOP_LOSS</option>
@@ -112,19 +112,19 @@
             </select>
           </label>
           <label>
-            <span>触发价</span>
+            <span>Trigger Price</span>
             <input v-model.number="orderForm.triggerPrice" type="number" step="0.0001" min="0.0001" />
           </label>
           <label>
-            <span>止损价</span>
-            <input v-model.number="orderForm.stopLossPrice" type="number" step="0.0001" min="0.0001" placeholder="可选" />
+            <span>Stop Loss</span>
+            <input v-model.number="orderForm.stopLossPrice" type="number" step="0.0001" min="0.0001" placeholder="Optional" />
           </label>
           <label>
-            <span>止盈价</span>
-            <input v-model.number="orderForm.takeProfitPrice" type="number" step="0.0001" min="0.0001" placeholder="可选" />
+            <span>Take Profit</span>
+            <input v-model.number="orderForm.takeProfitPrice" type="number" step="0.0001" min="0.0001" placeholder="Optional" />
           </label>
         </div>
-        <button class="secondary-pill" type="submit">创建订单</button>
+        <button class="secondary-pill" type="submit">Create Order</button>
       </form>
     </div>
   </section>
@@ -184,33 +184,33 @@ const pickAsset = async (ticker) => {
 };
 
 const currency = (value) =>
-  new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value || 0);
 
 const protectionSummary = (stopLossPrice, takeProfitPrice) => {
   const parts = [];
   if (stopLossPrice) {
-    parts.push(`止损 ${currency(stopLossPrice)}`);
+    parts.push(`Stop loss ${currency(stopLossPrice)}`);
   }
   if (takeProfitPrice) {
-    parts.push(`止盈 ${currency(takeProfitPrice)}`);
+    parts.push(`Take profit ${currency(takeProfitPrice)}`);
   }
-  return parts.length ? ` 已附带${parts.join("，")}保护单。` : "";
+  return parts.length ? ` Protective orders attached: ${parts.join(", ")}.` : "";
 };
 
 const handleBuy = async () => {
   try {
     syncOrderBase();
     await loadQuote(tradeForm.ticker);
-    const result = await buyAsset({ ...tradeForm });
+    await buyAsset({ ...tradeForm });
     showNotice({
-      title: "买入执行成功",
-      message: `${tradeForm.ticker} 已按 ${currency(tradeForm.price)} 成交，手续费 ${currency(tradeForm.fee)}。${protectionSummary(tradeForm.stopLossPrice, tradeForm.takeProfitPrice)}`
+      title: "Buy executed",
+      message: `${tradeForm.ticker} was bought at ${currency(tradeForm.price)} with a fee of ${currency(tradeForm.fee)}.${protectionSummary(tradeForm.stopLossPrice, tradeForm.takeProfitPrice)}`
     });
     emit("refresh");
   } catch (error) {
     showNotice({
-      title: "买入失败",
-      message: error.response?.data?.message || "买入失败，请稍后重试。",
+      title: "Buy failed",
+      message: error.response?.data?.message || "Buy request failed. Please try again.",
       tone: "error",
       duration: 3200
     });
@@ -221,16 +221,16 @@ const handleSell = async () => {
   try {
     syncOrderBase();
     await loadQuote(tradeForm.ticker);
-    const result = await sellAsset({ ...tradeForm });
+    await sellAsset({ ...tradeForm });
     showNotice({
-      title: "卖出执行成功",
-      message: `${tradeForm.ticker} 已按 ${currency(tradeForm.price)} 卖出。`
+      title: "Sell executed",
+      message: `${tradeForm.ticker} was sold at ${currency(tradeForm.price)}.`
     });
     emit("refresh");
   } catch (error) {
     showNotice({
-      title: "卖出失败",
-      message: error.response?.data?.message || "卖出失败，请检查持仓后重试。",
+      title: "Sell failed",
+      message: error.response?.data?.message || "Sell request failed. Please review holdings and try again.",
       tone: "error",
       duration: 3200
     });
@@ -244,14 +244,14 @@ const submitOrder = async () => {
     syncOrderBase();
     const result = await createOrder({ ...orderForm });
     showNotice({
-      title: "订单已创建",
-      message: `${orderForm.ticker} ${orderForm.side} ${orderForm.type} 订单状态：${result.data?.status || "PENDING"}。${protectionSummary(orderForm.stopLossPrice, orderForm.takeProfitPrice)}`
+      title: "Order created",
+      message: `${orderForm.ticker} ${orderForm.side} ${orderForm.type} order status: ${result.data?.status || "PENDING"}.${protectionSummary(orderForm.stopLossPrice, orderForm.takeProfitPrice)}`
     });
     emit("refresh");
   } catch (error) {
     showNotice({
-      title: "订单创建失败",
-      message: error.response?.data?.message || "订单创建失败，请检查参数。",
+      title: "Order creation failed",
+      message: error.response?.data?.message || "Unable to create order. Please review the inputs.",
       tone: "error",
       duration: 3200
     });

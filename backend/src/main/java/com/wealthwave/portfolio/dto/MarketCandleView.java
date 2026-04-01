@@ -13,4 +13,5 @@ public class MarketCandleView {
     private BigDecimal high;
     private BigDecimal low;
     private BigDecimal close;
+    private BigDecimal volume;
 }

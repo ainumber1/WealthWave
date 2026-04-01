@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 public class TradeRequest {
@@ -23,4 +24,6 @@ public class TradeRequest {
     private BigDecimal stopLossPrice;
     @DecimalMin(value = "0.0", inclusive = false, message = "must be greater than 0")
     private BigDecimal takeProfitPrice;
+
+    private LocalDateTime tradeTime;
 }

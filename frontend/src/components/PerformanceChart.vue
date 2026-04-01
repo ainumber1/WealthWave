@@ -3,9 +3,9 @@
     <div class="section-head">
       <div>
         <div class="eyebrow">Performance</div>
-        <h3>组合价值轨迹</h3>
+        <h3>Portfolio Value Trend</h3>
       </div>
-      <div class="mini-chip">最近 7 天</div>
+      <div class="mini-chip">Last 7 Days</div>
     </div>
     <div class="chart-grid">
       <div v-for="point in points" :key="point.label" class="chart-col">
